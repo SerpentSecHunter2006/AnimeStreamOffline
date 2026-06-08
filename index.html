@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serpent AnimeStream</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --bg: #07070a;
+            --bg2: #0e0e13;
+            --bg3: #141419;
+            --surface: #16161d;
+            --surface2: #1c1c25;
+            --border: rgba(255,255,255,0.07);
+            --border2: rgba(255,255,255,0.12);
+            --text: #f0f0f5;
+            --muted: #7a7a8c;
+            --muted2: #555568;
+            --red: #ff2d4a;
+            --red-soft: rgba(255,45,74,0.12);
+            --red-glow: rgba(255,45,74,0.25);
+            --gold: #ffb830;
+            --font-head: 'Syne', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+            --radius: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 15px;
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #2a2a38; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--red); }
+
+        /* ── NAV ── */
+        .nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(7,7,10,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            height: 64px;
+            display: flex;
+            align-items: center;
+        }
+        .nav-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+        .brand-icon {
+            width: 34px;
+            height: 34px;
+            background: var(--red);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #fff;
+            box-shadow: 0 4px 16px var(--red-glow);
+        }
+        .brand-name {
+            font-family: var(--font-head);
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--text);
+            letter-spacing: -0.3px;
+        }
+        .brand-name span { color: var(--red); }
+
+        .search-wrap {
+            flex: 1;
+            max-width: 420px;
+            position: relative;
+        }
+        .search-wrap i.search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 15px;
+            pointer-events: none;
+        }
+        .search-input {
+            width: 100%;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 14px;
+            padding: 9px 40px 9px 38px;
+            border-radius: 50px;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+        }
+        .search-input::placeholder { color: var(--muted2); }
+        .search-input:focus {
+            border-color: var(--red);
+            background: var(--surface);
+            box-shadow: 0 0 0 3px var(--red-soft);
+        }
+        .search-clear {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 15px;
+            display: none;
+            padding: 2px;
+            line-height: 1;
+        }
+        .search-clear:hover { color: var(--text); }
+
+        .nav-home-btn {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-weight: 500;
+            font-size: 13px;
+            padding: 8px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .nav-home-btn:hover {
+            background: var(--red);
+            border-color: var(--red);
+            box-shadow: 0 4px 12px var(--red-glow);
+        }
+
+        /* ── LAYOUT ── */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ── LOADING ── */
+        #loadingSpinner {
+            min-height: calc(100vh - 64px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .loader-ring {
+            width: 52px;
+            height: 52px;
+            border: 3px solid var(--border2);
+            border-top-color: var(--red);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loader-title { font-family: var(--font-head); font-weight: 700; font-size: 1.2rem; }
+        .loader-sub { color: var(--muted); font-size: 13px; max-width: 360px; line-height: 1.5; }
+
+        /* ── HERO ── */
+        .hero {
+            background: linear-gradient(135deg, rgba(255,45,74,0.06) 0%, transparent 60%);
+            border: 1px solid rgba(255,45,74,0.1);
+            border-radius: var(--radius-xl);
+            padding: 44px 40px;
+            margin: 28px 0 32px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            right: -60px;
+            width: 320px;
+            height: 320px;
+            background: radial-gradient(circle, rgba(255,45,74,0.12) 0%, transparent 65%);
+            pointer-events: none;
+        }
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--red-soft);
+            border: 1px solid rgba(255,45,74,0.2);
+            color: var(--red);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 50px;
+            margin-bottom: 16px;
+            letter-spacing: 0.3px;
+        }
+        .hero h1 {
+            font-family: var(--font-head);
+            font-weight: 800;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            line-height: 1.15;
+            letter-spacing: -0.5px;
+            margin-bottom: 12px;
+        }
+        .hero p {
+            color: var(--muted);
+            font-size: 15px;
+            max-width: 560px;
+            line-height: 1.65;
+        }
+        .hero-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 28px;
+        }
+        .hero-stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .hero-stat-num {
+            font-family: var(--font-head);
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--text);
+        }
+        .hero-stat-label { color: var(--muted); font-size: 12px; }
+        .hero-stat-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--red-soft);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--red);
+            font-size: 14px;
+        }
+
+        /* ── SECTION HEADER ── */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .section-title {
+            font-family: var(--font-head);
+            font-weight: 700;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: var(--red);
+            border-radius: 2px;
+            display: block;
+        }
+        .section-count {
+            font-size: 13px;
+            color: var(--muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 4px 12px;
+            border-radius: 50px;
+        }
+
+        /* ── ANIME GRID ── */
+        .anime-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 16px;
+        }
+
+        .anime-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.35s cubic-bezier(0.16,1,0.3,1), box-shadow 0.35s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .anime-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 20px var(--red-glow);
+            border-color: rgba(255,45,74,0.4);
+        }
+        .anime-card-poster {
+            position: relative;
+            padding-top: 142%;
+            background: var(--bg3);
+            overflow: hidden;
+        }
+        .anime-card-poster img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s cubic-bezier(0.16,1,0.3,1);
+        }
+        .anime-card:hover .anime-card-poster img { transform: scale(1.07); }
+        .anime-card-poster-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(7,7,10,0.9) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .anime-card:hover .anime-card-poster-overlay { opacity: 1; }
+        .anime-card-play {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.8);
+            opacity: 0;
+            width: 40px;
+            height: 40px;
+            background: var(--red);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px var(--red-glow);
+        }
+        .anime-card:hover .anime-card-play { opacity: 1; transform: translateX(-50%) scale(1); }
+        .anime-card-eps {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(7,7,10,0.8);
+            border: 1px solid var(--border2);
+            backdrop-filter: blur(8px);
+            color: var(--text);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 50px;
+        }
+        .anime-card-body {
+            padding: 12px;
+        }
+        .anime-card-title {
+            font-weight: 600;
+            font-size: 13px;
+            line-height: 1.35;
+            color: var(--text);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            transition: color 0.2s;
+        }
+        .anime-card:hover .anime-card-title { color: var(--red); }
+
+        /* ── EMPTY STATE ── */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            grid-column: 1/-1;
+        }
+        .empty-state i { font-size: 3rem; color: var(--muted2); margin-bottom: 16px; display: block; }
+        .empty-state h4 { font-family: var(--font-head); font-weight: 700; margin-bottom: 8px; }
+        .empty-state p { color: var(--muted); font-size: 14px; }
+
+        /* ── PAGINATION ── */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 48px;
+            flex-wrap: wrap;
+        }
+        .page-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 13px;
+            padding: 10px 22px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .page-btn:hover:not(:disabled) {
+            background: var(--red);
+            border-color: var(--red);
+            box-shadow: 0 4px 14px var(--red-glow);
+        }
+        .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .page-info {
+            font-size: 13px;
+            color: var(--muted);
+            padding: 10px 18px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+        }
+        .page-info span { color: var(--text); font-weight: 600; }
+
+        /* ── BACK BUTTON ── */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 14px;
+            padding: 10px 22px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 24px 0 28px;
+        }
+        .back-btn:hover {
+            background: var(--red);
+            border-color: var(--red);
+            box-shadow: 0 4px 14px var(--red-glow);
+        }
+
+        /* ── DETAIL PAGE ── */
+        .detail-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* Sidebar */
+        .detail-sidebar {
+            position: sticky;
+            top: 80px;
+        }
+        .detail-poster {
+            width: 100%;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: var(--bg3);
+            aspect-ratio: 2/3;
+        }
+        .detail-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .detail-info {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            margin-top: 16px;
+        }
+        .detail-title {
+            font-family: var(--font-head);
+            font-weight: 700;
+            font-size: 1.15rem;
+            line-height: 1.3;
+            margin-bottom: 14px;
+        }
+        .detail-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 16px;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 50px;
+            white-space: nowrap;
+        }
+        .badge-red { background: var(--red-soft); color: var(--red); border: 1px solid rgba(255,45,74,0.2); }
+        .badge-green { background: rgba(34,197,94,0.1); color: #4ade80; border: 1px solid rgba(34,197,94,0.2); }
+        .badge-blue { background: rgba(99,102,241,0.1); color: #818cf8; border: 1px solid rgba(99,102,241,0.2); }
+        .badge-gold { background: rgba(255,184,48,0.1); color: var(--gold); border: 1px solid rgba(255,184,48,0.2); }
+        .detail-synopsis-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+        }
+        .detail-synopsis {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.65;
+            max-height: 180px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        /* Main Column */
+        .detail-main { min-width: 0; }
+
+        /* Player */
+        .player-box {
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .player-toolbar {
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .player-servers {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .server-label { font-size: 12px; color: var(--muted); margin-right: 4px; }
+        .server-btn {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 11px;
+            padding: 5px 12px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .server-btn:hover { border-color: var(--red); color: var(--red); }
+        .server-btn.active { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 2px 10px var(--red-glow); }
+        .open-external-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: none;
+            border: 1px solid var(--border2);
+            color: var(--muted);
+            font-family: var(--font-body);
+            font-weight: 500;
+            font-size: 12px;
+            padding: 5px 12px;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .open-external-btn:hover { color: var(--text); border-color: var(--border2); }
+        .player-embed { position: relative; padding-top: 56.25%; background: #000; }
+        .player-embed iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .player-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 60px 20px;
+            text-align: center;
+        }
+        .player-placeholder i { font-size: 2.5rem; color: var(--muted2); }
+        .player-placeholder h4 { font-family: var(--font-head); font-weight: 700; }
+        .player-placeholder p { color: var(--muted); font-size: 13px; }
+
+        /* Episode Grid */
+        .ep-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .ep-panel-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .ep-panel-title {
+            font-family: var(--font-head);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        .ep-panel-count {
+            font-size: 12px;
+            color: var(--muted);
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            padding: 3px 10px;
+            border-radius: 50px;
+        }
+        .ep-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+            gap: 8px;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .ep-btn {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 12px;
+            padding: 10px 6px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            line-height: 1.3;
+        }
+        .ep-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+        .ep-btn.active {
+            background: var(--red-soft);
+            border-color: var(--red);
+            color: var(--red);
+            box-shadow: 0 2px 10px var(--red-glow);
+        }
+        .ep-btn .ep-sub {
+            display: block;
+            font-size: 10px;
+            font-weight: 400;
+            color: var(--muted2);
+            margin-top: 2px;
+        }
+        .ep-btn.active .ep-sub { color: rgba(255,45,74,0.6); }
+
+        /* Download Panel */
+        .dl-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+        }
+        .dl-panel-title {
+            font-family: var(--font-head);
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dl-table { width: 100%; border-collapse: collapse; }
+        .dl-table th {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        .dl-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 13px;
+            vertical-align: middle;
+        }
+        .dl-table tr:last-child td { border-bottom: none; }
+        .dl-quality {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+        .dl-format { color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 600; }
+        .dl-links { display: flex; flex-wrap: wrap; gap: 6px; }
+        .dl-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            text-decoration: none;
+            background: none;
+            border: 1px solid rgba(255,45,74,0.3);
+            color: var(--red);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 50px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .dl-link:hover { background: var(--red); color: #fff; border-color: var(--red); }
+
+        /* Blocked domain notice */
+        .embed-blocked {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 50px 20px;
+            text-align: center;
+            background: var(--bg3);
+        }
+        .embed-blocked i { font-size: 2rem; color: var(--gold); }
+        .embed-blocked h5 { font-family: var(--font-head); font-weight: 700; }
+        .embed-blocked p { font-size: 13px; color: var(--muted); max-width: 380px; }
+        .open-ext-big {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--red);
+            color: #fff;
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 14px;
+            padding: 10px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 4px 16px var(--red-glow);
+            transition: opacity 0.2s;
+        }
+        .open-ext-big:hover { opacity: 0.88; color: #fff; }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--bg2);
+            border-top: 1px solid var(--border);
+            margin-top: 80px;
+            padding: 40px 20px;
+        }
+        .footer-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            text-align: center;
+        }
+        .footer-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        .footer-stat { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+        .footer-stat i { color: var(--red); }
+        .footer-divider { width: 100%; border: none; border-top: 1px solid var(--border); }
+        .footer-bottom {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 32px;
+            justify-content: center;
+            align-items: center;
+        }
+        .footer-copy { font-size: 13px; color: var(--muted); }
+        .footer-copy strong { color: var(--text); }
+        .footer-link {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            color: var(--red);
+            text-decoration: none;
+        }
+        .footer-link:hover { text-decoration: underline; }
+        .footer-ver {
+            display: flex;
+            gap: 8px;
+        }
+        .ver-badge {
+            font-size: 11px;
+            color: var(--muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 3px 10px;
+            border-radius: 50px;
+        }
+
+        /* ── MOBILE SEARCH (below nav) ── */
+        .mobile-search-bar {
+            display: none;
+            padding: 12px 20px;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1024px) {
+            .detail-layout { grid-template-columns: 220px 1fr; gap: 20px; }
+        }
+
+        @media (max-width: 768px) {
+            .search-wrap { display: none; }
+            .mobile-search-bar { display: block; }
+            .mobile-search-bar .search-wrap { display: block; max-width: 100%; }
+            .hero { padding: 28px 22px; margin: 16px 0 24px; border-radius: var(--radius-lg); }
+            .hero h1 { font-size: 1.6rem; }
+            .hero-stats { gap: 14px; }
+            .detail-layout {
+                grid-template-columns: 1fr;
+            }
+            .detail-sidebar { position: static; }
+            .detail-poster { max-width: 200px; margin: 0 auto; }
+            .detail-info { margin-top: 14px; }
+            .anime-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+        }
+
+        @media (max-width: 480px) {
+            .hero { padding: 22px 18px; }
+            .hero p { display: none; }
+            .anime-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+            .anime-card-body { padding: 9px; }
+            .anime-card-title { font-size: 12px; }
+            .ep-grid { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); }
+            .nav-inner { gap: 10px; }
+            .brand-name { display: none; }
+        }
+
+        @media (max-width: 360px) {
+            .anime-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp 0.4s ease both; }
+        .delay-1 { animation-delay: 0.05s; }
+        .delay-2 { animation-delay: 0.1s; }
+        .delay-3 { animation-delay: 0.15s; }
+
+        /* ── ALERT ── */
+        .alert-error {
+            background: rgba(255,45,74,0.08);
+            border: 1px solid rgba(255,45,74,0.2);
+            border-radius: var(--radius-lg);
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .alert-error i { font-size: 2.5rem; color: var(--red); margin-bottom: 16px; display: block; }
+        .alert-error h4 { font-family: var(--font-head); font-weight: 700; margin-bottom: 8px; }
+        .alert-error p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+        .error-detail {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-family: monospace;
+            font-size: 12px;
+            color: var(--red);
+            max-width: 480px;
+            margin: 0 auto 20px;
+            word-break: break-all;
+        }
+        .btn-retry {
+            background: var(--red);
+            border: none;
+            color: #fff;
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 14px;
+            padding: 10px 26px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px var(--red-glow);
+        }
+        .btn-retry:hover { opacity: 0.85; }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+    <div class="nav-inner">
+        <a class="brand" href="#" id="brandLogo">
+            <div class="brand-icon"><i class="bi bi-play-fill"></i></div>
+            <span class="brand-name">Serpent <span>AnimeStream</span></span>
+        </a>
+
+        <div class="search-wrap" id="navSearchWrap">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" id="searchInput" class="search-input" placeholder="Cari judul anime...">
+            <button id="searchClearBtn" class="search-clear"><i class="bi bi-x-circle-fill"></i></button>
+        </div>
+
+        <button class="nav-home-btn" id="homeBtn">
+            <i class="bi bi-house-fill"></i>
+            <span>Beranda</span>
+        </button>
+    </div>
+</nav>
+
+<!-- MOBILE SEARCH BAR -->
+<div class="mobile-search-bar" id="mobileSearchBar">
+    <div class="search-wrap">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" id="mobileSearchInput" class="search-input" placeholder="Cari judul anime...">
+        <button id="mobileSearchClearBtn" class="search-clear"><i class="bi bi-x-circle-fill"></i></button>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div id="mainWrap">
+
+    <!-- LOADING -->
+    <div id="loadingSpinner">
+        <div class="loader-ring"></div>
+        <p class="loader-title">Memuat Database...</p>
+        <p class="loader-sub">Mempersiapkan 817 judul anime & 17.157 episode dari file lokal 37MB</p>
+    </div>
+
+    <!-- HOME -->
+    <div id="homePage" style="display:none;">
+        <div class="container">
+            <!-- Hero -->
+            <div class="hero fade-up">
+                <div class="hero-tag"><i class="bi bi-database-fill"></i> Offline Database</div>
+                <h1>Nonton Anime<br>Tanpa Batas Kuota</h1>
+                <p>Streaming ribuan episode anime langsung dari repositori lokal. Cepat, hemat data, dan bebas iklan sepenuhnya.</p>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <div class="hero-stat-icon"><i class="bi bi-film"></i></div>
+                        <div>
+                            <div class="hero-stat-num" id="statAnime">817</div>
+                            <div class="hero-stat-label">Judul Anime</div>
+                        </div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="hero-stat-icon"><i class="bi bi-collection-play"></i></div>
+                        <div>
+                            <div class="hero-stat-num" id="statEp">17.157</div>
+                            <div class="hero-stat-label">Total Episode</div>
+                        </div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="hero-stat-icon"><i class="bi bi-hdd"></i></div>
+                        <div>
+                            <div class="hero-stat-num">37MB</div>
+                            <div class="hero-stat-label">Database Lokal</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Header -->
+            <div class="section-header fade-up delay-1">
+                <div class="section-title" id="sectionTitle">Semua Judul Anime</div>
+                <div class="section-count" id="sectionCount">817 Anime</div>
+            </div>
+
+            <!-- Grid -->
+            <div class="anime-grid fade-up delay-2" id="animeGrid"></div>
+        </div>
+    </div>
+
+    <!-- DETAIL PAGE -->
+    <div id="detailPage" style="display:none;">
+        <div class="container">
+            <button class="back-btn" id="backBtn">
+                <i class="bi bi-arrow-left"></i> Kembali
+            </button>
+            <div id="detailContent"></div>
+        </div>
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div class="footer-inner">
+        <div class="footer-stats">
+            <div class="footer-stat"><i class="bi bi-hdd-fill"></i> Data Lokal: 37MB</div>
+            <div class="footer-stat"><i class="bi bi-film"></i> 817 Judul Anime</div>
+            <div class="footer-stat"><i class="bi bi-play-btn-fill"></i> 17.157 Episode</div>
+        </div>
+        <hr class="footer-divider">
+        <div class="footer-bottom">
+            <div class="footer-copy">
+                <i class="bi bi-c-circle-fill" style="color:var(--red)"></i>
+                <strong> Serpent AnimeStream</strong> &copy; 2026 — Dioptimalkan untuk Offline-First
+            </div>
+            <div class="footer-copy">Developer: <strong>SERPENTSECHUNTER</strong></div>
+            <a href="https://github.com/SerpentSecHunter2006" target="_blank" class="footer-link">
+                <i class="bi bi-github"></i> SerpentSecHunter2006
+            </a>
+            <div class="footer-ver">
+                <span class="ver-badge">Versi 0.1</span>
+                <span class="ver-badge">06-09-2026</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+const SVG_PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='420' viewBox='0 0 300 420'><rect width='300' height='420' fill='%2316161d'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23444' font-family='sans-serif' font-weight='bold' font-size='14'>No Poster</text></svg>";
+
+let allSeries = [], allEpisodesMap = new Map(), episodesBySeries = new Map();
+let currentPage = 1, totalPages = 1, searchQuery = "", searchFiltered = [];
+const PER_PAGE = 24;
+
+const $ = id => document.getElementById(id);
+
+function esc(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ─── DATA LOADING ───
+async function loadData() {
+    try {
+        const res = await fetch('all_episodes_combined.json');
+        if (!res.ok) throw new Error(`HTTP ${res.status} – file tidak ditemukan`);
+        const text = await res.text();
+        const lines = text.split('\n');
+        let eps = [];
+        for (const line of lines) {
+            const t = line.trim(); if (!t) continue;
+            try {
+                const item = JSON.parse(t);
+                if (item.data && Array.isArray(item.data)) eps.push(...item.data);
+                else if (Array.isArray(item)) eps.push(...item);
+                else if (item.id) eps.push(item);
+            } catch {}
+        }
+        if (!eps.length) throw new Error("Tidak ada data episode yang berhasil dimuat.");
+
+        eps.forEach(ep => allEpisodesMap.set(ep.id, ep));
+
+        const seriesMap = new Map();
+        eps.forEach(ep => {
+            const sid = ep.series?.id || ep.seriesId || 'unknown';
+            const stitle = ep.series?.title || ep.title || 'Unknown Anime';
+            const poster = ep.series?.poster || ep.poster || SVG_PLACEHOLDER;
+            if (!seriesMap.has(sid)) {
+                seriesMap.set(sid, { id: sid, title: stitle, poster, genres: ep.series?.genres||[], description: ep.series?.description||'', score: ep.series?.score||null, status: ep.series?.status||'Completed', totalEpisodes: 0, episodes: [] });
+            }
+            const s = seriesMap.get(sid);
+            s.episodes.push(ep);
+            s.totalEpisodes = s.episodes.length;
+            if (s.title === 'Unknown Anime' && stitle !== 'Unknown Anime') s.title = stitle;
+            if (s.poster === SVG_PLACEHOLDER && poster !== SVG_PLACEHOLDER) s.poster = poster;
+            if (!s.description && ep.series?.description) s.description = ep.series.description;
+            if (!s.score && ep.series?.score) s.score = ep.series.score;
+        });
+
+        allSeries = Array.from(seriesMap.values()).sort((a,b)=>{
+            if (a.title==='Unknown Anime' && b.title!=='Unknown Anime') return 1;
+            if (b.title==='Unknown Anime' && a.title!=='Unknown Anime') return -1;
+            return b.totalEpisodes - a.totalEpisodes;
+        });
+        allSeries.forEach(s => {
+            s.episodes.sort((a,b)=>(parseFloat(a.episodeNumber)||0)-(parseFloat(b.episodeNumber)||0));
+            episodesBySeries.set(s.id, s.episodes);
+        });
+
+        totalPages = Math.ceil(allSeries.length / PER_PAGE);
+        $('statAnime').textContent = allSeries.length.toLocaleString('id');
+        $('statEp').textContent = eps.length.toLocaleString('id');
+        $('sectionCount').textContent = allSeries.length + ' Anime';
+
+        $('loadingSpinner').style.display = 'none';
+        $('homePage').style.display = '';
+        renderGrid();
+
+    } catch (e) {
+        $('loadingSpinner').innerHTML = `
+            <div class="alert-error">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <h4>Gagal Memuat Database!</h4>
+                <p>Pastikan file <strong>all_episodes_combined.json</strong> (37MB) berada di folder yang sama dengan index.html.</p>
+                <div class="error-detail">${esc(e.message)}</div>
+                <button class="btn-retry" onclick="location.reload()"><i class="bi bi-arrow-repeat"></i> Coba Lagi</button>
+            </div>`;
+    }
+}
+
+// ─── RENDER GRID ───
+function renderGrid() {
+    const list = searchQuery ? searchFiltered : allSeries;
+    const page = list.slice((currentPage-1)*PER_PAGE, currentPage*PER_PAGE);
+    const grid = $('animeGrid');
+
+    if (!list.length) {
+        grid.innerHTML = `<div class="empty-state"><i class="bi bi-search"></i><h4>Tidak ada hasil untuk "${esc(searchQuery)}"</h4><p>Coba kata kunci lain atau periksa ejaan.</p></div>`;
+        return;
+    }
+
+    grid.innerHTML = page.map(a => `
+        <div class="anime-card" data-id="${a.id}">
+            <div class="anime-card-poster">
+                <img src="${a.poster}" onerror="this.src='${SVG_PLACEHOLDER}'" loading="lazy" alt="${esc(a.title)}">
+                <div class="anime-card-poster-overlay"></div>
+                <div class="anime-card-play"><i class="bi bi-play-fill"></i></div>
+                <div class="anime-card-eps">${a.totalEpisodes} EP</div>
+            </div>
+            <div class="anime-card-body">
+                <div class="anime-card-title" title="${esc(a.title)}">${esc(a.title)}</div>
+            </div>
+        </div>
+    `).join('');
+
+    // Pagination
+    const old = document.querySelector('.pagination');
+    if (old) old.remove();
+    if (totalPages > 1) {
+        const pag = document.createElement('div');
+        pag.className = 'pagination';
+        pag.innerHTML = `
+            <button class="page-btn" id="prevBtn" ${currentPage===1?'disabled':''}><i class="bi bi-chevron-left"></i> Sebelumnya</button>
+            <div class="page-info">Halaman <span>${currentPage}</span> / <span>${totalPages}</span></div>
+            <button class="page-btn" id="nextBtn" ${currentPage===totalPages?'disabled':''}> Selanjutnya <i class="bi bi-chevron-right"></i></button>
+        `;
+        $('homePage').querySelector('.container').appendChild(pag);
+        $('prevBtn').onclick = () => { currentPage--; renderGrid(); window.scrollTo({top:0,behavior:'smooth'}); };
+        $('nextBtn').onclick = () => { currentPage++; renderGrid(); window.scrollTo({top:0,behavior:'smooth'}); };
+    }
+}
+
+// ─── SHOW DETAIL ───
+function showDetail(sid) {
+    const series = allSeries.find(s => s.id == sid);
+    const episodes = episodesBySeries.get(sid) || [];
+    if (!series) return;
+
+    const epButtons = episodes.map((ep,i) => `
+        <div class="ep-btn" data-id="${ep.id}">
+            EP ${ep.episodeNumber||'?'}
+            <span class="ep-sub">${ep.subbed||'Sub'}</span>
+        </div>
+    `).join('');
+
+    $('detailContent').innerHTML = `
+        <div class="detail-layout">
+            <div class="detail-sidebar">
+                <div class="detail-poster">
+                    <img src="${series.poster}" onerror="this.src='${SVG_PLACEHOLDER}'" alt="${esc(series.title)}">
+                </div>
+                <div class="detail-info">
+                    <div class="detail-title">${esc(series.title)}</div>
+                    <div class="detail-badges">
+                        ${series.score ? `<span class="badge badge-gold"><i class="bi bi-star-fill"></i> ${series.score}</span>` : ''}
+                        <span class="badge badge-green"><i class="bi bi-check-circle-fill"></i> ${esc(series.status||'Completed')}</span>
+                        <span class="badge badge-blue"><i class="bi bi-collection-play-fill"></i> ${episodes.length} EP</span>
+                    </div>
+                    ${series.description ? `
+                        <div class="detail-synopsis-label">Sinopsis</div>
+                        <div class="detail-synopsis">${esc(series.description)}</div>
+                    ` : ''}
+                </div>
+            </div>
+
+            <div class="detail-main">
+                <div class="player-box" id="playerBox">
+                    <div class="player-placeholder">
+                        <i class="bi bi-play-circle"></i>
+                        <h4>Pilih Episode</h4>
+                        <p>Pilih nomor episode dari daftar di bawah untuk mulai menonton.</p>
+                    </div>
+                </div>
+
+                <div class="ep-panel">
+                    <div class="ep-panel-header">
+                        <div class="ep-panel-title"><i class="bi bi-grid-fill" style="color:var(--red)"></i> Daftar Episode</div>
+                        <div class="ep-panel-count">${episodes.length} Episode</div>
+                    </div>
+                    <div class="ep-grid" id="epGrid">${epButtons}</div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    $('homePage').style.display = 'none';
+    $('detailPage').style.display = '';
+    window.scrollTo({top:0,behavior:'smooth'});
+
+    $('epGrid').querySelectorAll('.ep-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            $('epGrid').querySelectorAll('.ep-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            playEp(parseInt(btn.dataset.id));
+            if (window.innerWidth < 992) $('playerBox').scrollIntoView({behavior:'smooth',block:'start'});
+        });
+    });
+}
+
+// ─── PLAY EPISODE ───
+function getScore(s) {
+    const u = s.url||'';
+    let score = 0;
+    if (u.includes('blogger.com')) score += 100;
+    else if (u.includes('dailymotion.com')) score += 90;
+    else if (u.includes('filedon.co')) score += 80;
+    else if (u.includes('voe.sx')||u.includes('rubyvidhub.com')) score += 70;
+    else if (u.includes('4meplayer')||u.includes('oplo')) score += 10;
+    else score += 50;
+    const src = (s.source||'').toLowerCase();
+    if (src.includes('1080p')||src.includes('hd')) score += 5;
+    else if (src.includes('720p')) score += 3;
+    return score;
+}
+
+function playEp(epId) {
+    const ep = allEpisodesMap.get(epId);
+    if (!ep) return;
+    const streams = [...(ep.streamUrl||[])].sort((a,b)=>getScore(b)-getScore(a));
+    const box = $('playerBox');
+    if (!box) return;
+
+    if (!streams.length) {
+        box.innerHTML = `<div class="player-placeholder"><i class="bi bi-film-slash"></i><h4>Tidak Ada Stream</h4><p>Tidak ada link streaming tersedia untuk episode ini.</p></div>${renderDL(ep)}`;
+        return;
+    }
+
+    const serverBtns = streams.map((s,i) => `
+        <button class="server-btn ${i===0?'active':''}" data-index="${i}" data-url="${esc(s.url)}">
+            <i class="bi bi-hdd-network-fill"></i> ${esc(s.source||'Server '+(i+1))}
+        </button>
+    `).join('');
+
+    box.innerHTML = `
+        <div class="player-toolbar">
+            <div class="player-servers">
+                <span class="server-label">Server:</span>
+                ${serverBtns}
+            </div>
+            <a href="${esc(streams[0].url)}" id="extLink" target="_blank" class="open-external-btn">
+                <i class="bi bi-box-arrow-up-right"></i> Buka External
+            </a>
+        </div>
+        <div class="player-embed" id="embedWrap">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000;">
+                <div style="width:36px;height:36px;border:3px solid #333;border-top-color:#ff2d4a;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+            </div>
+        </div>
+        <div id="dlWrap" style="background:var(--bg3);padding:0 0 4px;">${renderDL(ep)}</div>
+    `;
+
+    box.querySelectorAll('.server-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            box.querySelectorAll('.server-btn').forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            loadEmbed(btn.dataset.url);
+            const el = $('extLink'); if(el) el.href = btn.dataset.url;
+        });
+    });
+
+    loadEmbed(streams[0].url);
+}
+
+function loadEmbed(url) {
+    const wrap = $('embedWrap');
+    if (!wrap) return;
+    let embedUrl = url;
+    if (url.includes('filedon.co/view/')) embedUrl = url.replace('/view/','/embed/');
+    const blocked = url.includes('4meplayer')||url.includes('oplo');
+    if (blocked) {
+        wrap.innerHTML = `
+            <div class="embed-blocked">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <h5>Server Tidak Bisa Di-embed</h5>
+                <p>Server ini memblokir pemutaran dalam frame. Buka di tab baru untuk menonton.</p>
+                <a href="${esc(url)}" target="_blank" class="open-ext-big"><i class="bi bi-play-fill"></i> Buka Video Player</a>
+            </div>`;
+    } else {
+        wrap.innerHTML = `<iframe src="${esc(embedUrl)}" allowfullscreen allow="autoplay;encrypted-media" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>`;
+    }
+}
+
+function renderDL(ep) {
+    const dls = ep.downloadUrl||[];
+    let rows = '';
+    let hasLinks = false;
+    dls.forEach(dl => {
+        const fmt = dl.format||'mp4';
+        (dl.resolutions||[]).forEach(res => {
+            const q = res.quality||'Auto';
+            const links = (res.download_links||[]).map(l => `<a href="${esc(l.url)}" target="_blank" class="dl-link"><i class="bi bi-cloud-arrow-down-fill"></i> ${esc(l.host||'Download')}</a>`).join('');
+            if (links) {
+                hasLinks = true;
+                rows += `<tr><td><span class="dl-quality">${q}</span></td><td><span class="dl-format">${fmt}</span></td><td><div class="dl-links">${links}</div></td></tr>`;
+            }
+        });
+    });
+    if (!hasLinks) return '';
+    return `<div class="dl-panel" style="margin:16px;margin-top:0;border-radius:var(--radius);border-top:none;border-top-left-radius:0;border-top-right-radius:0;background:var(--surface);border:1px solid var(--border);padding:16px;">
+        <div class="dl-panel-title"><i class="bi bi-download" style="color:var(--red)"></i> Unduh Episode</div>
+        <div style="overflow-x:auto;"><table class="dl-table"><thead><tr><th>Kualitas</th><th>Format</th><th>Server Unduh</th></tr></thead><tbody>${rows}</tbody></table></div>
+    </div>`;
+}
+
+// ─── SEARCH ───
+function doSearch(q) {
+    searchQuery = q.trim().toLowerCase();
+    const cb = $('searchClearBtn'), mb = $('mobileSearchClearBtn');
+    if (cb) cb.style.display = searchQuery ? '' : 'none';
+    if (mb) mb.style.display = searchQuery ? '' : 'none';
+    searchFiltered = searchQuery ? allSeries.filter(s => s.title.toLowerCase().includes(searchQuery)) : [];
+    currentPage = 1;
+    totalPages = Math.ceil((searchQuery ? searchFiltered.length : allSeries.length) / PER_PAGE);
+    const title = $('sectionTitle'), count = $('sectionCount');
+    if (title) title.textContent = searchQuery ? `Hasil: "${q.trim()}"` : 'Semua Judul Anime';
+    const cnt = searchQuery ? searchFiltered.length : allSeries.length;
+    if (count) count.textContent = cnt + ' Anime';
+    renderGrid();
+}
+
+function clearSearch() {
+    const si = $('searchInput'), mi = $('mobileSearchInput');
+    if (si) si.value = '';
+    if (mi) mi.value = '';
+    doSearch('');
+}
+
+// ─── EVENTS ───
+document.addEventListener('DOMContentLoaded', () => {
+    $('animeGrid').addEventListener('click', e => {
+        const card = e.target.closest('.anime-card');
+        if (card) showDetail(parseInt(card.dataset.id));
+    });
+
+    $('searchInput')?.addEventListener('input', e => { if ($('mobileSearchInput')) $('mobileSearchInput').value = e.target.value; doSearch(e.target.value); });
+    $('mobileSearchInput')?.addEventListener('input', e => { if ($('searchInput')) $('searchInput').value = e.target.value; doSearch(e.target.value); });
+    $('searchClearBtn')?.addEventListener('click', clearSearch);
+    $('mobileSearchClearBtn')?.addEventListener('click', clearSearch);
+
+    const goHome = () => {
+        $('detailPage').style.display = 'none';
+        $('homePage').style.display = '';
+        window.scrollTo({top:0,behavior:'smooth'});
+    };
+    $('homeBtn')?.addEventListener('click', goHome);
+    $('brandLogo')?.addEventListener('click', e => { e.preventDefault(); clearSearch(); goHome(); });
+    $('backBtn')?.addEventListener('click', goHome);
+
+    loadData();
+});
+</script>
+</body>
+</html>
